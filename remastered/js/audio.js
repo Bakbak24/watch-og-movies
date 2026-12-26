@@ -115,10 +115,49 @@ export const sfx = {
         tone({ freq: 900, to: 60, level: .1, length: .25 });
         burst({ type: 'highpass', freq: 4000, level: .08, length: .35 });
     },
-    thump() {
-        tone({ freq: 130, to: 42, level: .8, length: .22 });
-        burst({ type: 'lowpass', freq: 700, level: .6, length: .1 });
-        burst({ freq: 3100, q: 8, level: .1, length: .25, delay: .03 });
+    // A hand on a hollow plastic box with a loose picture tube in it. Most of the energy
+    // sits between 200 Hz and 4 kHz, because laptop and phone speakers play nothing lower.
+    bang(power = 1, fist = false) {
+        if (!ctx) return;
+        const t = ctx.currentTime, bus = ctx.createGain(), drive = ctx.createWaveShaper(), level = ctx.createGain();
+        drive.curve = Float32Array.from({ length: 513 }, (_, i) => Math.tanh((i / 256 - 1) * 2.6));
+        level.gain.value = Math.min(1, .72 * power);
+        bus.connect(drive).connect(level).connect(master);
+
+        const crack = (type, freq, q, gain, length, delay = 0) => {
+            const s = loopNoise(), f = biquad(type, freq, q), g = ctx.createGain();
+            g.gain.setValueAtTime(0, t + delay);
+            g.gain.linearRampToValueAtTime(gain, t + delay + .0015);
+            g.gain.exponentialRampToValueAtTime(.0005, t + delay + length);
+            s.connect(f).connect(g).connect(bus);
+            s.start(t + delay, Math.random());
+            s.stop(t + delay + length);
+        };
+        // The smack: skin for a flat hand, knuckles for a fist
+        crack('bandpass', fist ? 950 : 2100, .6, fist ? 1.5 : 2.2, fist ? .06 : .05);
+        crack('lowpass', 600, .7, 1.8, .09);
+        // The box: every panel rings at its own pitch and dies fast
+        const size = (fist ? .86 : 1) * (.96 + Math.random() * .08);
+        for (const [freq, gain, length] of [[118, .9, .26], [214, .85, .24], [337, .7, .2], [492, .5, .16], [745, .34, .12], [1130, .2, .08]]) {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq * size * 1.25, t);
+            o.frequency.exponentialRampToValueAtTime(freq * size, t + .03);
+            g.gain.setValueAtTime(0, t);
+            g.gain.linearRampToValueAtTime(gain * power, t + .002);
+            g.gain.exponentialRampToValueAtTime(.0005, t + length * (.8 + power * .4));
+            o.connect(g).connect(bus);
+            o.start(t);
+            o.stop(t + length * 1.5);
+        }
+        // Whatever is loose inside keeps rattling for a moment
+        for (let i = 0; i < 5 + power * 5; i++) {
+            crack('bandpass', 1500 + Math.random() * 3200, 7, .7 * (1 - i / 14), .022, .03 + i * .019 + Math.random() * .012);
+        }
+    },
+    // The picture coming back for a split second
+    crackle() {
+        for (let i = 0; i < 6; i++) burst({ type: 'highpass', freq: 2500, level: .12, length: .02, delay: Math.random() * .12 });
     },
     wipe() {
         burst({ freq: 900 + Math.random() * 900, to: 1500, q: 1.5, level: .07, length: .12 });

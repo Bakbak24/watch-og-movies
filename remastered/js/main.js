@@ -67,6 +67,7 @@ function sayIdle() {
 const shots = {
     room: { at: [0, .5, 0], from: [0, .36, 1], w: 2.7, h: 1.95 },
     watch: { at: [0, .845, SCREEN.z], from: [0, .035, 1], w: .96, h: .9 },
+    hit: { at: [.06, .95, SCREEN.z], from: [.05, .05, 1], w: 1.5, h: 1.36 },
     player: { at: [0, PLAYER.y + .1, 0], from: [.32, .52, 1], w: .8, h: .62 },
 };
 const view = { pos: new THREE.Vector3(), at: new THREE.Vector3(), pointer: new THREE.Vector2(), sway: new THREE.Vector2(), shake: 0 };
@@ -74,7 +75,7 @@ let shot = 'room';
 
 function frameShot(name) {
     const s = shots[name], t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const w = name === 'room' && camera.aspect < 1 ? 1.12 : s.w;
+    const w = name === 'room' && camera.aspect < 1 ? 1.12 : name === 'hit' && camera.aspect < 1 ? 1.12 : s.w;
     const d = Math.max(s.h / 2 / t, w / 2 / (t * camera.aspect));
     const at = new THREE.Vector3(...s.at);
     return { at, pos: at.clone().addScaledVector(new THREE.Vector3(...s.from).normalize(), d) };
@@ -270,32 +271,65 @@ async function getStuck() {
 
 async function hitTv() {
     if (state.mode !== 'stuck') return;
-    state.hits++;
+    const anger = state.hits++;
     state.mode = 'busy';
+    video.pause();
     say('');
-    const where = camera.aspect < 1.4 ? 'top' : 'side';
-    await new Promise(landed => hand.slap(where, landed));
-    sfx.thump();
-    if (!reduced) {
-        view.shake = .7;
-        rock.speed = where === 'side' ? 1.5 : .6;
-    }
+    goTo('hit', .3);
+    const tall = camera.aspect < 1.4;
+    await new Promise(fixed => hand.beat(anger, tall, (power, blow, last) => {
+        sfx.bang(power, blow === 'fist');
+        jolt(power, blow);
+        if (last) return fixed();
+        // Every blow almost does it: the picture jumps back, then falls apart again
+        sfx.crackle();
+        tween(.24, t => {
+            setGlitch(t < .4 ? .08 : .9);
+            screen.uniforms.uRoll.value = reduced ? 0 : (1 - t) * .5 * power;
+        }, ease.linear);
+    }));
+    setGlitch(0);
     tween(.5, t => { screen.uniforms.uRoll.value = reduced ? 0 : 1 - t; }, ease.out);
     state.stuckAt = video.currentTime + 2.2;
-    setGlitch(0);
     await play();
+    setTimeout(() => { if (shot === 'hit') goTo('watch', .9); }, 450);
 }
 
-// The TV wobbles on its base like the heavy box it is
-const rock = { angle: 0, speed: 0 };
+// The TV rocks and squashes like the heavy box it is, and the room feels it
+const rock = { angle: 0, speed: 0, squash: 0, squashSpeed: 0, hop: 0, hopSpeed: 0 };
 const TV_FOOT = .4;
 
+function jolt(power, blow) {
+    if (reduced) return;
+    view.shake = 1.5 * power;
+    if (blow === 'side') rock.speed += 3 * power;
+    else {
+        rock.speed += (Math.random() - .5) * 1.2;
+        rock.squashSpeed -= 1.7 * power;
+    }
+    rock.hopSpeed = .55 * power;
+    // Bad wiring: the lamp flinches along
+    if (!state.lamp) tween(.16, t => room.setLamp(t < 1 && Math.sin(t * 40) > 0 ? .5 * power : 0), ease.linear);
+}
+
 function rockTv(dt) {
-    const step = Math.min(dt, .033);
-    rock.speed += (-520 * rock.angle - 9 * rock.speed) * step;
-    rock.angle += rock.speed * step;
-    room.tv.rotation.z = rock.angle;
-    room.tv.position.x = -Math.sin(rock.angle) * TV_FOOT;
+    // Small steps, so a slow frame can't shake the springs loose
+    for (let left = Math.min(dt, .1); left > 0; left -= .008) {
+        const step = Math.min(left, .008);
+        rock.speed += (-520 * rock.angle - 9 * rock.speed) * step;
+        rock.angle += rock.speed * step;
+        rock.squashSpeed += (-1500 * rock.squash - 16 * rock.squashSpeed) * step;
+        rock.squash += rock.squashSpeed * step;
+        rock.hopSpeed -= 9.8 * step;
+        rock.hop += rock.hopSpeed * step;
+        if (rock.hop < 0) rock.hop = rock.hopSpeed = 0;
+    }
+    const { tv, bowl } = room;
+    tv.rotation.z = rock.angle;
+    tv.scale.y = 1 + rock.squash;
+    tv.position.x = -Math.sin(rock.angle) * TV_FOOT;
+    tv.position.y = .845 + rock.squash * TV_FOOT;
+    bowl.position.y = rock.hop;
 }
 
 async function startWipe() {
@@ -585,7 +619,7 @@ function tick(now) {
     view.sway.x = damp(view.sway.x, view.pointer.x * reach, 3, dt);
     view.sway.y = damp(view.sway.y, view.pointer.y * reach * .5, 3, dt);
     view.shake = damp(view.shake, 0, 7, dt);
-    const s = view.shake * .02;
+    const s = view.shake * .022;
     camera.position.copy(view.pos);
     camera.position.x += view.sway.x + Math.sin(time * 71) * s;
     camera.position.y += view.sway.y + Math.sin(time * 93) * s;
