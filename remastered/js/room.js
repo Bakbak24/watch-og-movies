@@ -340,7 +340,7 @@ export async function buildRoom(screen) {
     const moonCol = new THREE.Color('#a9bbff'), sunCol = new THREE.Color('#ffb27a');
 
     return {
-        scene, targets, player, tray, bowl, led, setDisplay, stars: starMat,
+        scene, targets, tv, player, tray, bowl, led, setDisplay, stars: starMat,
         // How far each light has gone: 0..1
         setLamp(v) {
             lampOn = v;

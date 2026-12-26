@@ -2,6 +2,7 @@ import * as THREE from '../vendor/three.js';
 import { DISCS, CLOCK } from './discs.js';
 import { Disc, R } from './disc.js';
 import { Screen } from './screen.js';
+import { Hand } from './hand.js';
 import { buildRoom, SCREEN, PLAYER } from './room.js';
 import { sfx, unlock, toggleMute, setNight } from './audio.js';
 import { tween, wait, stepTweens, ease, clamp, damp, reduced } from './motion.js';
@@ -26,7 +27,7 @@ const state = {
     finished: 0,
 };
 
-let renderer, composer, bloom, camera, room, screen, discs, rag, dim;
+let renderer, composer, bloom, camera, room, screen, discs, rag, dim, hand;
 
 /* ----------------------------------------------------------- captions, UI */
 
@@ -270,13 +271,31 @@ async function getStuck() {
 async function hitTv() {
     if (state.mode !== 'stuck') return;
     state.hits++;
-    sfx.thump();
     state.mode = 'busy';
-    if (!reduced) view.shake = 1;
+    say('');
+    const where = camera.aspect < 1.4 ? 'top' : 'side';
+    await new Promise(landed => hand.slap(where, landed));
+    sfx.thump();
+    if (!reduced) {
+        view.shake = .7;
+        rock.speed = where === 'side' ? 1.5 : .6;
+    }
     tween(.5, t => { screen.uniforms.uRoll.value = reduced ? 0 : 1 - t; }, ease.out);
     state.stuckAt = video.currentTime + 2.2;
     setGlitch(0);
     await play();
+}
+
+// The TV wobbles on its base like the heavy box it is
+const rock = { angle: 0, speed: 0 };
+const TV_FOOT = .4;
+
+function rockTv(dt) {
+    const step = Math.min(dt, .033);
+    rock.speed += (-520 * rock.angle - 9 * rock.speed) * step;
+    rock.angle += rock.speed * step;
+    room.tv.rotation.z = rock.angle;
+    room.tv.position.x = -Math.sin(rock.angle) * TV_FOOT;
 }
 
 async function startWipe() {
@@ -550,6 +569,7 @@ function tick(now) {
     watchFilm();
     screen.update(dt, time);
     room.update(time, dt);
+    rockTv(dt);
 
     for (const d of discs) {
         const up = state.hovered === d ? 1 : 0;
@@ -610,6 +630,9 @@ async function main() {
 
     discs = DISCS.map(info => new Disc(info));
     room.scene.add(...discs.map(d => d.group));
+
+    hand = new Hand();
+    room.scene.add(hand.group);
 
     composer = new THREE.EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     composer.setPixelRatio(ratio);

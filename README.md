@@ -35,6 +35,7 @@ Er is geen build-stap. Het is gewoon HTML, CSS en JavaScript.
 | `remastered/js/room.js` | de kamer, de tv, de speler en het licht |
 | `remastered/js/screen.js` | beeldbuis-shader en alles wat de tv toont |
 | `remastered/js/disc.js` | een disc met zijn doosje, vet en krassen |
+| `remastered/js/hand.js` | de arm die de tv een klap geeft |
 | `remastered/js/audio.js` | alle geluiden, live gemaakt met Web Audio |
 | `remastered/js/discs.js` | de collectie: titels, kleuren, waar hij hapert |
 | `remastered/media/` | de films in 640x480, samen 13 MB |
