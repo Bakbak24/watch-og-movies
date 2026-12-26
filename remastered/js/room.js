@@ -44,8 +44,8 @@ export async function buildRoom(screen) {
     scene.background = new THREE.Color('#05060d');
     const targets = {};
     const [sony, power] = await Promise.all([
-        tex.fromSvg('original/images/sony_tv.svg', 1211, 212, '#3b3e45'),
-        tex.fromSvg('original/images/power_bt.svg', 128, 128, '#e8ebf2'),
+        tex.fromSvg('images/sony_tv.svg', 1211, 212, '#3b3e45'),
+        tex.fromSvg('images/power_bt.svg', 128, 128, '#e8ebf2'),
     ]);
 
     /* ---- shell ---- */

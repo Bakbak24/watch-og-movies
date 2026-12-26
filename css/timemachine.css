@@ -1,0 +1,152 @@
+/* The time machine next to the TV. The 2024 page itself lives in style.css. */
+@font-face {
+    font-family: 'TimeCircuit';
+    src: url(../fonts/PressStart2P-Regular.ttf);
+}
+
+body {
+    height: auto;
+    min-height: 100vh;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#tv-fr {
+    box-sizing: border-box;
+    flex: none;
+    max-width: 100%;
+}
+
+#time-machine {
+    box-sizing: border-box;
+    display: grid;
+    gap: 12px;
+    width: 216px;
+    padding: 14px;
+    margin-bottom: 24px;
+    border-radius: 10px;
+    background: #4A4A4A;
+    box-shadow: -10px 0 10px rgba(0, 0, 0, .5) inset, 10px 0 10px rgba(0, 0, 0, .5) inset;
+    color: #fff;
+    font-family: 'OldTvFont';
+    font-size: 16px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#time-machine:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+}
+
+#time-machine .year {
+    display: block;
+    margin-top: 5px;
+    padding: 12px 0 9px;
+    border: 3px inset #c4c4c4;
+    border-radius: 4px;
+    background: #120500;
+    font: 26px/1 'TimeCircuit';
+    letter-spacing: 3px;
+}
+
+#time-machine .now .year {
+    color: #ffb52e;
+    text-shadow: 0 0 10px #ff8a00;
+}
+
+#time-machine .then .year {
+    color: #45ff74;
+    text-shadow: 0 0 10px #00d93d;
+    background: #001204;
+}
+
+#time-machine .go {
+    padding: 13px 6px;
+    border-radius: 6px;
+    background: #d8261c;
+    box-shadow: 0 5px 0 #7c0f09, 0 8px 8px #000;
+    font-size: 18px;
+}
+
+#time-machine:hover .go {
+    background: #f03a2e;
+}
+
+#time-machine:active .go,
+.travelling #time-machine .go {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #7c0f09, 0 2px 4px #000;
+}
+
+/* Enough room: park it beside the TV, which stays centred */
+@media (min-width: 1290px) {
+    #time-machine {
+        position: fixed;
+        margin: 0;
+        top: 50%;
+        left: calc(50% + 415px);
+        transform: translateY(-50%);
+    }
+}
+
+/* Less room: a low bar right under the TV */
+@media (max-width: 1289px) {
+    #time-machine {
+        width: min(100%, 640px);
+        margin-bottom: 0;
+        padding: 10px 14px 14px;
+        grid-template-columns: 1fr 1fr 1.5fr;
+        align-items: end;
+    }
+}
+
+@media (max-width: 600px) {
+    #time-machine {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #time-machine .go {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Lift-off: 1.7 s, then white */
+#flash {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.travelling {
+    overflow: hidden;
+}
+
+.travelling #tv-fr {
+    animation: rattle .09s linear infinite, pulled-in 1.7s cubic-bezier(.8, 0, 1, .6) forwards;
+}
+
+.travelling #flash {
+    animation: flash 1.7s ease-in forwards;
+}
+
+@keyframes rattle {
+    0%, 100% { translate: -3px 2px; }
+    50% { translate: 3px -2px; }
+}
+
+@keyframes pulled-in {
+    50% { filter: hue-rotate(60deg) brightness(1.3); }
+    100% { transform: scale(2.6) rotate(5deg); filter: hue-rotate(200deg) brightness(2.5); }
+}
+
+@keyframes flash {
+    0%, 60% { opacity: 0; }
+    66% { opacity: .5; }
+    72% { opacity: .1; }
+    100% { opacity: 1; }
+}

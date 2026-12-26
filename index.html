@@ -3,37 +3,43 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Watch OG Movies</title>
-    <meta name="description" content="It's 23:14, it's raining, and there are five burned DVDs on the carpet. Pick one.">
-    <meta name="theme-color" content="#0a0d1c">
-    <link rel="preload" href="fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="fonts/vcr-osd-mono.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="modulepreload" href="vendor/three.js">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/timemachine.css">
 </head>
 
 <body>
-    <h1 class="sr-only">Watch OG Movies</h1>
-    <canvas id="stage" aria-hidden="true"></canvas>
-
-    <!-- Same five discs as in the 3D room, for keyboards and screen readers -->
-    <ul id="disc-list" class="sr-only" aria-label="Discs on the carpet"></ul>
-
-    <main class="captions">
-        <p id="caption" aria-live="polite"></p>
-        <div id="actions"></div>
-    </main>
-
-    <nav class="corner">
-        <button id="sound" type="button">Sound is on</button>
-        <a href="original/">Original version</a>
-    </nav>
-
-    <script type="module" src="js/main.js"></script>
-    <noscript>
-        <p class="fallback">The room needs JavaScript. So does the <a href="original/">original version</a>.</p>
-    </noscript>
+    <div id="tv-fr">
+        <div id="tv-lg"></div>
+        <button></button>
+        <div id="outer-screen-frame">
+            <div id="screen">
+                <div id="screen-overlay"></div>
+                <div id="noise-overlay"></div>
+                <div id="selection-scr">
+                    <div id="logo"></div>
+                    <h2>Watch a free movie</h2>
+                    <ul class="movie-list">
+                        <li id="lion">The Lion King</li>
+                        <li id="peter">Peter Pan</li>
+                        <li id="cind">Cinderella</li>
+                        <li id="snow">Snow White</li>
+                        <li id="panda">Kung Fu Panda</li>
+                    </ul>
+                    <span>DVD Player</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <a id="time-machine" href="remastered/">
+        <span class="now">You are in <span class="year">2024</span></span>
+        <span class="then">Next stop <span class="year">2026</span></span>
+        <span class="go">Start time machine</span>
+    </a>
+    <div id="flash"></div>
+    <script src="./js/main.js"></script>
+    <script src="./js/timemachine.js"></script>
 </body>
 
 </html>

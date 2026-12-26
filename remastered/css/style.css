@@ -1,0 +1,196 @@
+@font-face {
+    font-family: 'VCR OSD';
+    src: url(../fonts/vcr-osd-mono.ttf);
+    font-display: block;
+}
+
+@font-face {
+    font-family: 'Permanent Marker';
+    src: url(../fonts/permanent-marker.woff2) format('woff2');
+}
+
+@font-face {
+    font-family: 'Gochi Hand';
+    src: url(../fonts/gochi-hand.woff2) format('woff2');
+}
+
+:root {
+    --night: #0a0d1c;
+    --caption: #fff;
+    --teletext: #ffe94a;
+    --size: clamp(17px, 0.7vw + 12px, 24px);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--caption);
+    font: var(--size)/1.5 'VCR OSD', monospace;
+}
+
+#stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    opacity: 0;
+    transition: opacity 1.8s ease-out;
+    outline: none;
+}
+
+.ready #stage {
+    opacity: 1;
+}
+
+/* Everything the page has to say, it says as a TV subtitle */
+.captions {
+    position: fixed;
+    left: 50%;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(94vw, 46em);
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+}
+
+#caption {
+    display: inline;
+    margin: 0;
+    padding: .14em .5em;
+    background: #000;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+#caption:empty {
+    display: none;
+}
+
+#actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .4em;
+    margin-top: .4em;
+}
+
+#actions:empty {
+    display: none;
+}
+
+button,
+.corner a {
+    font: inherit;
+    color: var(--teletext);
+    background: #000;
+    border: 0;
+    border-radius: 0;
+    padding: .35em .7em;
+    min-height: 2.4em;
+    cursor: pointer;
+    pointer-events: auto;
+    text-decoration: none;
+}
+
+button:hover,
+.corner a:hover {
+    color: #000;
+    background: var(--teletext);
+}
+
+:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+.corner {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    display: flex;
+    gap: .4em;
+    font-size: 15px;
+}
+
+.corner button,
+.corner a {
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+}
+
+.corner button:hover,
+.corner a:hover {
+    color: #000;
+    background: #fff;
+}
+
+.fallback {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    margin: 0;
+    padding: 2em;
+    text-align: center;
+}
+
+.fallback a {
+    color: var(--teletext);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    list-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #stage {
+        transition: none;
+    }
+}
+
+/* While a film plays, controls leave once the pointer rests */
+.captions,
+.corner {
+    transition: opacity .3s;
+}
+
+.quiet .captions,
+.quiet .corner:not(:focus-within) {
+    opacity: 0;
+}
+
+.arriving body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    pointer-events: none;
+}
+
+.arriving .ready::after {
+    opacity: 0;
+    transition: opacity 1.6s ease-out;
+}
+
+.arriving #stage {
+    transition: none;
+}

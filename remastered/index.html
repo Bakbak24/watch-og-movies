@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Watch OG Movies</title>
+    <meta name="description" content="It's 23:14, it's raining, and there are five burned DVDs on the carpet. Pick one.">
+    <meta name="theme-color" content="#0a0d1c">
+    <link rel="preload" href="fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/vcr-osd-mono.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="modulepreload" href="vendor/three.js">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        // Fresh out of the time machine: start on its white flash
+        try {
+            if (sessionStorage.getItem('time-travel')) document.documentElement.classList.add('arriving');
+            sessionStorage.removeItem('time-travel');
+        } catch { /* storage is off: just fade in */ }
+    </script>
+</head>
+
+<body>
+    <h1 class="sr-only">Watch OG Movies</h1>
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <!-- Same five discs as in the 3D room, for keyboards and screen readers -->
+    <ul id="disc-list" class="sr-only" aria-label="Discs on the carpet"></ul>
+
+    <main class="captions">
+        <p id="caption" aria-live="polite"></p>
+        <div id="actions"></div>
+    </main>
+
+    <nav class="corner">
+        <button id="sound" type="button">Sound is on</button>
+        <a href="../">Back to 2024</a>
+    </nav>
+
+    <script type="module" src="js/main.js"></script>
+    <noscript>
+        <p class="fallback">The room needs JavaScript. So does the <a href="../">2024 version</a>.</p>
+    </noscript>
+</body>
+
+</html>
